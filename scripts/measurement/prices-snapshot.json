@@ -1,0 +1,168 @@
+{
+  "checkedAt": "2026-11-29T15:59:52.615Z",
+  "region": "ap-southeast-1",
+  "currency": "USD",
+  "basis": "Published on-demand rates, first paid tier, before Free Tier, credits, discounts and tax",
+  "sources": [
+    {
+      "service": "AWSLambda",
+      "url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSLambda/current/ap-southeast-1/index.json",
+      "checkedAt": "2026-11-29T15:59:50.005Z",
+      "publicationDate": "2026-11-25T20:57:55Z",
+      "sha256": "14ec61c8c5e30446d4dae22d748745e5753fd2447c0b292377ed58ac3b1c5082"
+    },
+    {
+      "service": "AmazonDynamoDB",
+      "url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDynamoDB/current/ap-southeast-1/index.json",
+      "checkedAt": "2026-11-29T15:59:50.946Z",
+      "publicationDate": "2026-11-25T15:02:09Z",
+      "sha256": "02f4c48ba75e21ecb386e86c7b06c011306bb4037155688e2e55e633e624de92"
+    },
+    {
+      "service": "AmazonS3",
+      "url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/current/ap-southeast-1/index.json",
+      "checkedAt": "2026-11-29T15:59:51.807Z",
+      "publicationDate": "2026-11-27T22:33:27Z",
+      "sha256": "052fefa6a9870e6cfab5352b2e3cc39535dbe6e134e4345b1728cdd04bc3bd36"
+    },
+    {
+      "service": "AmazonCloudWatch",
+      "url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/current/ap-southeast-1/index.json",
+      "checkedAt": "2026-11-29T15:59:52.615Z",
+      "publicationDate": "2026-11-25T15:02:40Z",
+      "sha256": "9935d15b47f3f7fe6d7238c57c8a5c4acdda7bae6ab71f3631fe2380343078cc"
+    }
+  ],
+  "rates": {
+    "lambdaGbSecondX86": {
+      "sku": "67ZV6RMYY72YSRDC",
+      "rateCode": "67ZV6RMYY72YSRDC.JRTCKXETXF.CUKFZ388N3",
+      "usd": 1.66667E-05,
+      "unit": "Lambda-GB-Second",
+      "beginRange": "0",
+      "endRange": "6000000000",
+      "description": "AWS Lambda - Total Compute - Asia Pacific (Singapore)-Tier-1",
+      "effectiveDate": "2026-11-01T00:00:00Z"
+    },
+    "lambdaGbSecondArm": {
+      "sku": "KSD76ZR243WEPWRS",
+      "rateCode": "KSD76ZR243WEPWRS.JRTCKXETXF.6NBUNBXSC3",
+      "usd": 1.33334E-05,
+      "unit": "Lambda-GB-Second",
+      "beginRange": "0",
+      "endRange": "7500000000",
+      "description": "AWS Lambda - Total Compute for ARM - Asia Pacific (Singapore)-Tier-1",
+      "effectiveDate": "2026-11-01T00:00:00Z"
+    },
+    "lambdaRequest": {
+      "sku": "36D3E7396ZKUSWWW",
+      "rateCode": "36D3E7396ZKUSWWW.JRTCKXETXF.6YS6EN2CT7",
+      "usd": 2E-07,
+      "unit": "Request",
+      "beginRange": "0",
+      "endRange": "Inf",
+      "description": "AWS Lambda - Total Requests - Asia Pacific (Singapore)",
+      "effectiveDate": "2026-11-01T00:00:00Z"
+    },
+    "dynamoRead": {
+      "sku": "XF4WN9CQUFPSY9SQ",
+      "rateCode": "XF4WN9CQUFPSY9SQ.JRTCKXETXF.6YS6EN2CT7",
+      "usd": 1.425E-07,
+      "unit": "ReadRequestUnits",
+      "beginRange": "0",
+      "endRange": "Inf",
+      "description": "$0.1425 per million read request units (Asia Pacific (Singapore))",
+      "effectiveDate": "2026-11-01T00:00:00Z"
+    },
+    "dynamoWrite": {
+      "sku": "PZTVP859DVDCGT8X",
+      "rateCode": "PZTVP859DVDCGT8X.JRTCKXETXF.6YS6EN2CT7",
+      "usd": 7.1E-07,
+      "unit": "WriteRequestUnits",
+      "beginRange": "0",
+      "endRange": "Inf",
+      "description": "$0.71 per million write request units (Asia Pacific (Singapore))",
+      "effectiveDate": "2026-11-01T00:00:00Z"
+    },
+    "dynamoStorageGbMonth": {
+      "sku": "YCMS8QPJ7DRVHAXD",
+      "rateCode": "YCMS8QPJ7DRVHAXD.JRTCKXETXF.VYAP54KATQ",
+      "usd": 0.285,
+      "unit": "GB-Mo",
+      "beginRange": "25",
+      "endRange": "Inf",
+      "description": "$0.285 per GB-Month of storage used beyond first 25 free GB-Months",
+      "effectiveDate": "2026-11-01T00:00:00Z"
+    },
+    "s3Put": {
+      "sku": "VHRJWKRHEA6VHEFY",
+      "rateCode": "VHRJWKRHEA6VHEFY.JRTCKXETXF.6YS6EN2CT7",
+      "usd": 5E-06,
+      "unit": "Requests",
+      "beginRange": "0",
+      "endRange": "Inf",
+      "description": "$0.005 per 1,000 PUT, COPY, POST, or LIST requests",
+      "effectiveDate": "2026-11-01T00:00:00Z"
+    },
+    "s3Get": {
+      "sku": "T469UNPYX78434EG",
+      "rateCode": "T469UNPYX78434EG.JRTCKXETXF.6YS6EN2CT7",
+      "usd": 4E-07,
+      "unit": "Requests",
+      "beginRange": "0",
+      "endRange": "Inf",
+      "description": "$0.004 per 10,000 GET and all other requests",
+      "effectiveDate": "2026-11-01T00:00:00Z"
+    },
+    "s3StorageGbMonth": {
+      "sku": "M6MTARCQFUQBQ2V3",
+      "rateCode": "M6MTARCQFUQBQ2V3.JRTCKXETXF.PGHJ3S3EYE",
+      "usd": 0.025,
+      "unit": "GB-Mo",
+      "beginRange": "0",
+      "endRange": "51200",
+      "description": "$0.025 per GB - first 50 TB / month of storage used",
+      "effectiveDate": "2026-11-01T00:00:00Z"
+    },
+    "logIngestGb": {
+      "sku": "ZEKCE7VGMSM5XZPW",
+      "rateCode": "ZEKCE7VGMSM5XZPW.JRTCKXETXF.6YS6EN2CT7",
+      "usd": 0.7,
+      "unit": "GB",
+      "beginRange": "0",
+      "endRange": "Inf",
+      "description": "$0.70 per GB custom log data ingested in Standard log class - Asia Pacific (Singapore)",
+      "effectiveDate": "2026-11-01T00:00:00Z"
+    },
+    "logStorageGbMonth": {
+      "sku": "RKCBFFXUWXG8KUQY",
+      "rateCode": "RKCBFFXUWXG8KUQY.JRTCKXETXF.6YS6EN2CT7",
+      "usd": 0.03,
+      "unit": "GB-Mo",
+      "beginRange": "0",
+      "endRange": "Inf",
+      "description": "$0.03 per GB-mo of log storage - Asia Pacific (Singapore)",
+      "effectiveDate": "2026-11-01T00:00:00Z"
+    },
+    "metricDataMetric": {
+      "sku": "9J7G2HNBW96AU3AP",
+      "rateCode": "9J7G2HNBW96AU3AP.JRTCKXETXF.6YS6EN2CT7",
+      "usd": 1E-05,
+      "unit": "Metrics",
+      "beginRange": "0",
+      "endRange": "Inf",
+      "description": "$0.01 per 1,000 metrics requested using GetMetricData API - Asia Pacific (Singapore)",
+      "effectiveDate": "2026-11-01T00:00:00Z"
+    },
+    "standardAlarmMonth": {
+      "endRange": "Inf",
+      "usd": 0.1,
+      "sku": "ERS2PGV5BX4XH4WQ",
+      "effectiveDate": "2026-11-01T00:00:00Z",
+      "unit": "Alarms",
+      "description": "$0.10 per alarm metric month (standard resolution) - Asia Pacific (Singapore)",
+      "rateCode": "ERS2PGV5BX4XH4WQ.JRTCKXETXF.6YS6EN2CT7",
+      "beginRange": "0"
+    }
+  }
+}
