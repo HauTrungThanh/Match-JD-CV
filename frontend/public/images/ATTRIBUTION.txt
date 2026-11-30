@@ -1,0 +1,42 @@
+office-team.jpg
+Photo: fauxels, "Photo Of People Sitting Near Wooden Table"
+Original: https://www.pexels.com/photo/photo-of-people-sitting-near-wooden-table-3183188/
+Pinterest verification: public Pinterest search result for "four people collaborating laptop modern office" links to the matching Pexels photo (pin image: https://i.pinimg.com/originals/c8/16/1b/c8161b685b3848fe8804be950ddbd02b.png)
+Pinterest search: https://www.pinterest.com/search/pins/?q=four%20people%20collaborating%20laptop%20modern%20office
+License: Pexels License (free to use; verify current terms at https://www.pexels.com/license/)
+Downloaded source image: https://images.pexels.com/photos/3183188/pexels-photo-3183188.jpeg?cs=srgb&dl=pexels-fauxels-3183188.jpg&fm=jpg
+Verified dimensions: 4004 x 6000 px (original; portrait)
+
+home-interview.jpg
+Photo: Pexels photo ID 3184291 (photographer attribution not independently verified; Pexels page returned an access challenge)
+Original/source page: https://www.pexels.com/photo/people-having-a-business-meeting-3184291/
+Pinterest verification: not verified; no matching Pinterest pin is claimed
+Pinterest search: https://www.pinterest.com/search/pins/?q=business%20meeting%20office%20interview
+License: Pexels License (free to use; verify current terms at https://www.pexels.com/license/)
+Downloaded source image: https://images.pexels.com/photos/3184291/pexels-photo-3184291.jpeg?auto=compress&cs=tinysrgb&w=4000
+Verified dimensions: 4000 x 2667 px
+
+companies-team.jpg
+Photo: Pexels photo ID 3184360 (photographer attribution not independently verified)
+Source page: https://www.pexels.com/photo/3184360/
+Downloaded source image: https://images.pexels.com/photos/3184360/pexels-photo-3184360.jpeg?auto=compress&cs=tinysrgb&w=3200
+License: https://www.pexels.com/license/
+Used as an illustrative team photograph for the company directory and profile cover, not a photograph of a specific demo company.
+
+Responsive derivatives of home-interview.jpg (same source and license):
+home-interview-{960,1920,3200,4000}.webp: landscape widths 960, 1920, 3200 and 4000 px.
+home-interview-mobile-{720,1080,1440}.webp: portrait crops at 720x1280, 1080x1920 and 1440x2560 px.
+Generated locally from the original 4000 x 2667 image without enlarging the source.
+Responsive WebP derivatives for all four source photos are also stored in
+frontend/src/assets/photos/. Regenerate with scripts/prepare-photos.py (Pillow).
+Vite gives imported photos content-hashed URLs for immutable browser caching.
+CSS blends the bottom edge into the page background; the photograph is not blurred or zoom-animated.
+
+jobs-workplace.jpg
+Photo: Pexels photo ID 3769021 (photographer attribution not independently verified; Pexels page returned an access challenge)
+Original/source page: https://www.pexels.com/photo/3769021/
+Pinterest verification: not verified; no matching Pinterest pin is claimed
+Pinterest search: https://www.pinterest.com/search/pins/?q=woman%20working%20laptop%20modern%20workplace
+License: Pexels License (free to use; verify current terms at https://www.pexels.com/license/)
+Downloaded source image: https://images.pexels.com/photos/3769021/pexels-photo-3769021.jpeg?auto=compress&cs=tinysrgb&w=4000
+Verified dimensions: 4000 x 2667 px
