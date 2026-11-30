@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.npm-cache/
+.vite/
+.local/
+.aws-build/
+.aws-build-staging/
+.aws-sam/
+samconfig.toml
+samconfig.yaml
+coverage/
+.openai/
+.aws/
+.env
+.env.*
+.DS_Store
+Thumbs.db
