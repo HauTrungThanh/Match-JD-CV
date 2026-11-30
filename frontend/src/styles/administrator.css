@@ -1,0 +1,23 @@
+.operator-content { padding-top: 30px; padding-bottom: 48px; }
+.operator-page-heading { display: flex; align-items: start; gap: 14px; margin-bottom: 24px; }
+.operator-page-heading > svg { color: var(--accent); margin-top: 6px; }
+.operator-page-heading h1 { font-family: var(--type-heading); font-size: clamp(1.8rem, 4vw, 2.6rem); letter-spacing: -.035em; }
+.operator-page-heading p, .operator-section-heading p, .operator-cv-form > p { margin-top: 5px; max-width: 72ch; color: var(--quiet); line-height: 1.5; }
+.operator-tabs, .operator-pagination { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.operator-tabs { margin-bottom: 18px; }
+.operator-tabs [aria-pressed=true] { border-color: var(--accent); color: var(--accent); background: var(--accent-surface); }
+.operator-panel { display: grid; gap: 18px; min-width: 0; margin-bottom: 24px; padding: clamp(16px, 3vw, 26px); }
+.operator-section-heading { display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: 14px; }
+.operator-section-heading h2, .operator-cv-form h2 { font-size: 1.25rem; }
+.operator-table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 7px; }
+.operator-table { width: 100%; border-collapse: collapse; font-size: .9rem; text-align: left; }
+.operator-table th { padding: 12px 14px; background: var(--surface); color: var(--quiet); font-weight: 650; }
+.operator-table td { padding: 13px 14px; border-top: 1px solid var(--line); vertical-align: top; }
+.operator-table code { display: block; max-width: 32ch; margin-top: 4px; font-size: .78rem; overflow-wrap: anywhere; }
+.operator-table small { display: block; margin-top: 4px; color: var(--review-ink); }
+.operator-pagination small { flex: 1 1 240px; color: var(--quiet); }
+.operator-empty { padding: 16px; color: var(--quiet); text-align: center; }
+.operator-cv-form { max-width: 740px; }
+.operator-cv-form input, .operator-cv-form select { min-height: 44px; width: 100%; padding: 9px 12px; border: 1px solid var(--field-edge); border-radius: 7px; background: var(--paper); color: var(--ink); font: inherit; }
+.operator-cv-form > button { justify-self: start; }
+@media (max-width: 600px) { .operator-table { min-width: 650px; } .operator-page-heading { gap: 10px; } }
