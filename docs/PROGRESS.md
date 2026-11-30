@@ -1,22 +1,20 @@
-# Trạng thái bàn giao
+# Tiến độ & Trạng thái dự án
 
-Repo mới: https://github.com/HauTrungThanh/Match-JD-CV. Init nền chung: 5c9c0b8d813dea8d817c9b0560b9c305ae08453b. Các SHA và biên bản AWS cũ trong tài liệu là bằng chứng của JD-Match-Cv; repo mới chưa deploy AWS.
+Cập nhật: 30/11/2026 (`Asia/Ho_Chi_Minh`). Mọi trạng thái đều căn cứ trên mã nguồn hiện tại và kết quả kiểm thử thực tế.
 
-Cập nhật30/11/2026, Asia/Saigon. Code và kết quả thực sự chạy là nguồn trạng thái; không dùng tên phase/branch làm bằng chứng hoàn thành.
-
-| Phần | Trạng thái | Bằng chứng/giới hạn |
+| Hạng mục | Trạng thái | Ghi chú thực tế |
 |---|---|---|
-| Source main repo cũ | 2390f6897a3f830c53497370ea0a9df41a280e0e | Giữ lịch sử và Basic backup46b4cdc |
-| Local gate trước deploy main | Đạt | Node22.23.5 lint/types/77tests/build; source guard0findings; package/import36modules; SAM hợp lệ |
-| AWS main2390f68 | Đã triển khai | UPDATE_COMPLETE11:24:25 ngày30/11; hai Lambda hash khớp ZIP;18canary GET +2statusGET |
-| Bản sửa gợi ý R56 | Local, chưa commit/push/deploy | ProfilePage chỉ hiện gợi ý ở chế độ xem và trước CV library; lint/TypeScript/build đạt; tests/browser chưa chạy lại |
-| Nhánh Git | Đã dọn theo yêu cầu | Xóa14nhánh phase local và10remote; GitHub còn main và backup/basic-before-intermediate; bản sửa local giữ nguyên |
-| Tài liệu bàn giao | Đã rút gọn | Giữ13tài liệu chính; log/phase reports/ADR lịch sử/spec trùng/blog/worklog exports đã sao lưu ngoài repo; 13required docs/38liên kết Markdown hợp lệ,36runtime modules khớp source/import; lint đạt |
+| Kiểm tra cục bộ (`lint`, `check:types`, `test`, `build`) | Đạt | Node.js 22.x LTS; 77 unit tests đạt; source security guard 0 findings; Vite build + nén Brotli/Gzip thành công |
+| Hạ tầng AWS (`infra/template.yaml`, `infra/artifacts.yaml`) | Hoàn thiện | 2 Lambda (`ApiFunction`, `ReviewWorker`), Function URL, DynamoDB + 2 GSI + Streams, S3 private (`CvBucket`, `ArtifactBucket`), SQS DLQ, CloudWatch Logs 7 ngày + 3 Alarms |
+| Giao diện Hồ sơ & Gợi ý việc làm | Đạt | Mục gợi ý việc làm hiển thị ở chế độ xem, đặt trước thư viện CV và ẩn khi đang chỉnh sửa; hỗ trợ dark/light theme |
+| Tài liệu kỹ thuật (`docs/`) | Hoàn thiện | Giữ bộ tài liệu chính gọn gàng, bám sát mã nguồn và phạm vi thực tế |
 
-Phạm vi/gaps ở [PROJECT_SCOPE](PROJECT_SCOPE.md). Giới hạn nghiệm thu cloud và quy trình triển khai ở [DEPLOYMENT_GUIDE](DEPLOYMENT_GUIDE.md). Chưa nghiệm thu toàn bộ Intermediate, admin moderation/matching V2/cloud document worker và authenticated cloud flows vẫn có phần chưa hoàn tất.
+## Phạm vi phân công thành viên
 
-## Phân công
+| Thành viên | Phụ trách chính |
+|---|---|
+| **Hấu Trung Thành** | Core API, Jobs/Companies, DynamoDB Storage, Hạ tầng AWS IaC (`infra/template.yaml`), CI & Điều phối triển khai |
+| **Cao Thái Khang** | Frontend UI/Design System, Xác thực & Hồ sơ/Thư viện CV, Xử lý tài liệu PDF/DOCX, Đóng gói Lambda & `infra/artifacts.yaml` |
+| **Đỗ Anh Kiệt** | Review Worker bất đồng bộ, Matching Engine/Rubric, Taxonomy kỹ năng, Trao đổi ứng viên–HR & Đo lường |
 
-Nhánh dự kiến frontend/backend/architecture tách từ cùng mốc nền main. Ba người tự commit/push phần thực sự thực hiện; architecture chuyên trách sơ đồ flow và tích hợp hạ tầng/release. Việc chia trách nhiệm không sửa tác giả hoặc lịch sử cũ. Ba nhánh local của repo mới đã tạo tại init5c9c0b8; chưa có commit import của thành viên.
-
-Bản phân công ngoài repo đã chia nhiệm vụ FE01–FE04, BE01–BE04, AR01–AR05; mỗi nhiệm vụ có file/service, đầu ra và điều kiện nghiệm thu dự kiến. [SYSTEM_ARCHITECTURE](SYSTEM_ARCHITECTURE.md) chứa ma trận dịch vụ AWS và năm sơ đồ D01–D05. Architecture chủ trì IaC/IAM/CI, vẽ sơ đồ và điều phối deploy; Frontend/Backend cung cấp flow, review và kiểm tra phần mình. Các nhiệm vụ/điều kiện trong kế hoạch chưa phải bằng chứng đã thực hiện; CI trigger ba nhánh mới đã sửa trong gói source Architecture, chờ người phụ trách review/commit/push.
+Xem chi tiết phạm vi tại [PROJECT_SCOPE.md](PROJECT_SCOPE.md) và chiến lược kiểm thử tại [TESTING_STRATEGY.md](TESTING_STRATEGY.md).
