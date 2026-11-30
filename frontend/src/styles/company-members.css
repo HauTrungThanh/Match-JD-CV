@@ -1,0 +1,34 @@
+.company-members-dialog { width: min(680px, calc(100% - 28px)); max-height: calc(100dvh - 40px); padding: 28px; overflow-y: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); color: var(--ink); }
+.company-members-dialog::backdrop { background: rgb(15 32 24 / .6); backdrop-filter: blur(4px); }
+.company-members-heading { display: flex; align-items: start; justify-content: space-between; gap: 20px; margin-bottom: 22px; }
+.company-members-heading h2 { font-family: var(--type-heading); font-size: 1.8rem; letter-spacing: -.035em; }
+.company-members-heading p { margin-top: 7px; color: var(--quiet); line-height: 1.45; }
+.company-members-dialog select { width: 100%; min-height: 46px; padding: 10px; border: 1px solid var(--field-edge); border-radius: 6px; background: var(--paper); color: var(--ink); font: inherit; }
+.company-member-list { display: grid; gap: 9px; margin-block: 22px; }
+.company-member-list h3 { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 2px; font-size: 1rem; }
+.company-member-list h3 span { color: var(--quiet); font-variant-numeric: tabular-nums; }
+.company-member-row { display: flex; align-items: center; gap: 11px; min-width: 0; padding: 10px; border: 1px solid var(--line); border-radius: 8px; }
+.member-avatar { display: grid; flex: 0 0 auto; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--accent-surface); color: var(--accent); font-size: .8rem; font-weight: 750; }
+.member-details { display: grid; min-width: 0; gap: 2px; }
+.member-details strong, .member-details small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.member-details small { color: var(--quiet); font-size: .875rem; }
+.company-owner-badge { margin-left: auto; padding: 4px 7px; border-radius: 999px; background: var(--surface); color: var(--quiet); font-size: .75rem; white-space: nowrap; }
+.company-invite-form { display: flex; align-items: end; gap: 10px; padding-top: 17px; border-top: 1px solid var(--line); }
+.company-invite-form .form-field { flex: 1; min-width: 0; }
+.company-invite-form > button { flex: 0 0 auto; }
+.invite-link-box { display: grid; gap: 6px; margin-top: 15px; }
+.invite-link-box > label { font-size: .9rem; font-weight: 700; }
+.invite-link-box > div { display: flex; gap: 8px; }
+.invite-link-box input { flex: 1; min-width: 0; min-height: 44px; padding: 7px 9px; border: 1px solid var(--field-edge); border-radius: 6px; background: var(--surface); color: var(--ink); font: inherit; font-size: .85rem; }
+.company-member-note { display: flex; align-items: start; gap: 7px; margin-top: 17px; color: var(--quiet); font-size: .875rem; line-height: 1.4; }
+.company-member-note svg { flex: 0 0 auto; color: var(--accent); }
+.company-member-success { margin-top: 16px; padding: 11px; border: 1px solid var(--accent-edge); border-radius: 7px; background: var(--accent-surface); color: var(--accent); line-height: 1.45; overflow-wrap: anywhere; }
+@media (max-width: 520px) {
+  .company-members-dialog { padding: 21px 17px; }
+  .company-members-heading { gap: 10px; }
+  .company-members-heading h2 { font-size: 1.5rem; }
+  .company-invite-form { align-items: stretch; flex-direction: column; }
+  .company-invite-form > button { align-self: start; }
+  .invite-link-box > div { align-items: stretch; flex-direction: column; }
+  .invite-link-box .outline-button { align-self: start; }
+}
