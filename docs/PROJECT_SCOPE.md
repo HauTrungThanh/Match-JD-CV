@@ -1,29 +1,24 @@
-# Phạm vi bàn giao
+# Phạm vi dự án Match JD-CV
 
-Repo mới: https://github.com/HauTrungThanh/Match-JD-CV. Init nền chung: 5c9c0b8d813dea8d817c9b0560b9c305ae08453b. Các SHA và biên bản AWS cũ trong tài liệu là bằng chứng của JD-Match-Cv; repo mới chưa deploy AWS.
+## 1. Tính năng hiện có trong mã nguồn
 
-## Hiện có trong code
+- Frontend React 19, TypeScript, Vite và CSS; Backend Node.js 22 ESM.
+- Khách xem/tìm việc làm và thông tin công ty; ứng viên đăng ký/đăng nhập, quản lý hồ sơ nghề nghiệp, thư viện CV và ứng tuyển.
+- Xử lý CV định dạng PDF/DOCX, lưu phiên bản bất biến, trích xuất dữ liệu có bằng chứng/cảnh báo; JD nhập tay hoặc bản nháp cần HR xác nhận.
+- Phân quyền HR theo công ty: quản lý tin tuyển dụng, thành viên, tiêu chí đánh giá nội bộ (rubric), duyệt đơn và lịch sử trạng thái.
+- Thông báo trong ứng dụng và trao đổi theo đơn ứng tuyển; toàn bộ xác thực và phân quyền kiểm tra tại backend.
+- Lưu trữ SQLite/file cục bộ cho local và DynamoDB/S3 cho AWS; hai môi trường độc lập, không tự đồng bộ.
+- AWS Lambda Function URL phục vụ React/static/API cùng origin; `ReviewWorker` xử lý đơn PDF bất đồng bộ từ DynamoDB Streams, SQS nhận metadata lỗi của mapping.
+- Gợi ý việc làm opt-in dựa trên CV và JD công khai; chấm đối chiếu rubric nội bộ dành riêng cho HR (dựa trên quy tắc/từ khóa, không phải mô hình AI tự huấn luyện).
 
-- React 19, TypeScript, Vite và CSS; Node.js 22 ESM backend.
-- Khách xem/tìm việc và công ty; ứng viên đăng ký/đăng nhập, hồ sơ, thư viện CV và ứng tuyển.
-- CV PDF/DOCX, phiên bản bất biến, dữ liệu trích xuất có bằng chứng/cảnh báo; JD nhập tay hoặc bản nháp cần HR xác nhận.
-- HR theo công ty: quản lý tin, thành viên, tiêu chí riêng, duyệt đơn và lịch sử trạng thái.
-- Thông báo trong ứng dụng và trao đổi theo đơn; quyền kiểm tra tại backend.
-- SQLite/files cho local, DynamoDB/S3 cho AWS; hai môi trường không tự đồng bộ.
-- Lambda Function URL phục vụ React/static/API; worker review application từ DynamoDB Streams, SQS nhận metadata lỗi của mapping.
-- Gợi ý việc làm opt-in theo CV và JD công khai; đánh giá rubric nội bộ dành HR. Đây là quy tắc/keyword, không phải mô hình AI đã huấn luyện.
+## 2. Giới hạn hiện tại
 
-## Giới hạn còn lại
+- Thuật toán đối chiếu hiện dựa trên bộ từ khóa/rubric có bằng chứng văn bản; chưa triển khai OCR, embeddings, semantic search hay vector database.
+- Quy trình ATS gồm 4 trạng thái một chiều (không chuyển lùi); mở rộng thêm trạng thái mới cần thiết kế và kiểm thử riêng.
+- Tài khoản quản trị hệ thống (`administrator`) hiện phục vụ kiểm thử/vận hành cục bộ.
+- Đơn ứng tuyển dùng file DOCX đi theo luồng HR xem thủ công; worker bất đồng bộ trên AWS xử lý tự động đối với file PDF có lớp văn bản.
 
-- Rule matching V2 nhiều thành phần, versioned results/report/ranking chưa triển khai đầy đủ. Không mô tả keyword/rubric hiện tại như engine V2 đã nghiệm thu.
-- ATS giữ bốn trạng thái đang lưu. Rút đơn/bảy trạng thái cần thiết kế, mapping và duyệt migration riêng.
-- Operator local chỉ có phạm vi vận hành/audit đã code; chưa đầy đủ moderation user/job hoặc quy trình cấp operator cloud.
-- Durable document worker chạy local; AWS parser và worker review application là các đường xử lý khác. DOCX application cần HR xem thủ công.
-- AWS catalogue vẫn legacy; khả năng cursor/count/index của SQLite không tự trở thành tính năng DynamoDB.
-- Chưa OCR, embeddings, LLM/training, semantic search, vector DB hoặc enterprise ATS.
+## 3. Quy tắc thay đổi & vận hành
 
-## Bàn giao và tiếp tục
-
-Giữ main làm mốc source đã bàn giao; Basic giữ tại backup/basic-before-intermediate. Các nhánh phase cũ đã dọn theo yêu cầu; nhánh làm việc nhóm dự kiến là frontend, backend, architecture. Bước init dùng chung có trước khi tách nhánh; repo hiện tại đã có lịch sử init và main hoàn thiện.
-
-Trạng thái từng bản local/cloud ở [PROGRESS](PROGRESS.md). Kiến trúc và trách nhiệm ở [SYSTEM_ARCHITECTURE](SYSTEM_ARCHITECTURE.md). Đổi schema/thuật toán/workflow phải ghi tác động và migration/rollback trước triển khai. Cloud mutations cần kiểm thử, dự toán và duyệt cho đúng đợt.
+- Xem trạng thái hiện tại tại [PROGRESS.md](PROGRESS.md) và hướng dẫn kiểm thử tại [TESTING_STRATEGY.md](TESTING_STRATEGY.md).
+- Mọi thay đổi schema DynamoDB, thuật toán matching hoặc hạ tầng AWS đều phải chạy kiểm thử, lập dự toán chi phí và duyệt trước khi triển khai.

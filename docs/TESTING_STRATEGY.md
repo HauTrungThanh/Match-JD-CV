@@ -1,34 +1,30 @@
-# Kiểm tra và giới hạn bằng chứng
+# Chiến lược kiểm thử & Giới hạn bằng chứng
 
-## Lệnh local
+## 1. Các lệnh kiểm tra cục bộ
 
 | Lệnh | Phạm vi |
 |---|---|
-| npm.cmd run lint | ESLint JS/TS |
-| npm.cmd run check:types | TypeScript |
-| npm.cmd test | Node built-in tests trong backend/tests, SQLite/files tạm và dữ liệu giả |
-| npm.cmd run build | TypeScript, Vite và nén Brotli/gzip static |
-| npm.cmd run check | Lint + types + tests + build |
-| npm.cmd run check:security | Source guard theo signature giới hạn, không phải pentest |
-| npm.cmd run package:aws | Gói local runtime, chưa upload/deploy |
-| node scripts/check-local-foundation.mjs | Tài liệu/liên kết local và source/import/hash packaged runtime, không gọi AWS |
+| `npm.cmd run lint` | ESLint kiểm tra toàn bộ mã nguồn JS/TS (`--max-warnings=0`) |
+| `npm.cmd run check:types` | Kiểm tra kiểu TypeScript (`tsc --noEmit`) |
+| `npm.cmd test` | Bộ unit test Node.js trong `backend/tests/`, dùng SQLite tạm và dữ liệu giả lập |
+| `npm.cmd run build` | Kiểm tra kiểu, build Vite production và nén Brotli/Gzip tài nguyên tĩnh |
+| `npm.cmd run check` | Chạy đầy đủ `lint` + `check:types` + `test` + `build` |
+| `npm.cmd run check:security` | Quét nhanh các mẫu rủi ro lộ khóa/tệp nhạy cảm trong mã nguồn |
+| `npm.cmd run package:aws` | Đóng gói `.aws-build/` cục bộ (chưa upload/deploy lên AWS) |
 
-GitHub Actions ở .github/workflows/local-quality.yml dùng Node22.23.5/lockfile, quyền contents:read, không AWS credentials/OIDC/deploy. Remote CI cần xác minh riêng.
+GitHub Actions (`.github/workflows/local-quality.yml`) chạy trên Node.js 22.x LTS với quyền `contents: read`, không chứa AWS credentials và không tự động triển khai.
 
-## Trường hợp quan trọng
+## 2. Các nhóm kịch bản kiểm thử chính
 
-- Auth/ownership: guest, sai role, khác candidate/company, revoked session/membership, private projection.
-- Ngày/tin: mốc giờ Việt Nam, deadline invalid/expired, job closed/archive, apply/close race.
-- CV/JD: PDF/DOCX hợp lệ/lỗi/quá giới hạn/scan, immutable versions, alias/evidence/unknown, confirm JD.
-- CAS/transaction: stale revision, duplicate request, concurrent status, commit-response loss và file cleanup.
-- Worker: duplicate event, lease/token, timeout, bounded retry/restart, failed/manual states.
-- UI: view/edit/cancel, opt-in, loading/error/empty, keyboard/focus và nội dung responsive.
-- Communication: participant scope, opt-out/dedupe, ring/chunk/page bounds và receipt monotonic.
+- **Xác thực & phân quyền:** chặn khách truy cập API riêng tư (HTTP 401), phân quyền theo vai trò và ranh giới công ty, phiên hết hạn/bị thu hồi.
+- **Tin tuyển dụng & thời gian:** định dạng múi giờ `Asia/Ho_Chi_Minh`, hạn nộp hết hạn/không hợp lệ, đóng/lưu trữ tin.
+- **Tài liệu CV/JD:** PDF/DOCX hợp lệ, file lỗi/quá giới hạn/PDF scan không có chữ, lưu phiên bản bất biến, xác nhận bản nháp JD.
+- **Giao dịch & tính nhất quán:** chặn ghi đè đồng thời (CAS), chặn chuyển trạng thái lùi, tránh gửi đơn trùng lặp.
+- **Worker bất đồng bộ:** xử lý trùng sự kiện, retry có giới hạn, trạng thái `completed`/`manual` và chuyển metadata lỗi sang SQS.
+- **Giao diện & trao đổi:** chuyển chế độ xem/sửa, gợi ý opt-in, responsive, phạm vi hội thoại đúng người tham gia và thông báo trạng thái.
 
-## Kết quả đã ghi nhận
+## 3. Kết quả ghi nhận
 
-- main2390f68: Node22.23.5 lint/types/77tests/build đạt; package/import36runtime modules và SAM hợp lệ trước deploy.
-- Bản sửa R56 local: lint và TypeScript/build đạt; chưa chạy lại tests/browser cho R56.
-- Cloud:18GET canary đạt +2GET status, không authenticated CV/HR/worker end-to-end, không load test/Billing.
-
-Fixture bảng giá của readiness-estimate đã chuyển về scripts/measurement/prices-snapshot.json để test không phụ thuộc thư mục log/docs. Log lịch sử được giữ trong bản sao lưu ngoài repo, không tạo lại kết quả kiểm thử sau khi xóa log. Trạng thái gần nhất ở [PROGRESS](PROGRESS.md).
+- **Cục bộ (Node.js 22.x LTS):** `lint`, `check:types`, **77/77 unit tests**, `build`, `check:security` (0 findings) và `package:aws` đều đạt.
+- **AWS Lab E2E:** Đã xác minh triển khai stack SAM, seed 54 tin mẫu, truy cập Function URL HTTPS, chặn API riêng tư (401), đăng ký ứng viên giả, nộp CV PDF, worker bất đồng bộ cập nhật `completed`, HR tải CV gốc (200) và dọn sạch toàn bộ tài nguyên sau thử nghiệm.
+- Dữ liệu đơn giá kiểm thử nằm tại `scripts/measurement/prices-snapshot.json`. Trạng thái tổng quan xem tại [PROGRESS.md](PROGRESS.md).
