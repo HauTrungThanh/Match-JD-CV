@@ -10,6 +10,13 @@ samconfig.toml
 samconfig.yaml
 coverage/
 .openai/
+.agents/
+.ai/
+.claude/
+.cursor/
+.gemini/
+AGENTS.md
+SOURCE.md
 .aws/
 .env
 .env.*
