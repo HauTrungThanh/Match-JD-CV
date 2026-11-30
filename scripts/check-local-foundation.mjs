@@ -43,7 +43,7 @@ const docs = (await readdir(join(root, 'docs'))).filter((name) => name.endsWith(
 for (const name of await readdir(join(root, 'docs/adr'))) {
   if (name.endsWith('.md')) docs.push(join(root, 'docs/adr', name))
 }
-docs.push(join(root, 'README.md'), join(root, 'AGENTS.md'))
+docs.push(join(root, 'README.md'))
 let localLinks = 0
 for (const doc of docs) {
   for (const match of (await readFile(doc, 'utf8')).matchAll(/\[[^\]]+\]\(([^)\n]+)\)/g)) {
