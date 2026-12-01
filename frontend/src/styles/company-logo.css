@@ -1,0 +1,31 @@
+.company-logo {
+  --logo-size: 96px;
+  display: grid;
+  flex: 0 0 auto;
+  width: var(--logo-size);
+  height: var(--logo-size);
+  aspect-ratio: 1;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid rgb(25 42 35 / .1);
+  border-radius: 0;
+  background: var(--logo-background, #e6edf7);
+  color: var(--logo-ink, #244c91);
+}
+.company-logo img { display: block; width: 100%; height: 100%; object-fit: contain; background: white; }
+.company-logo-initials { font-family: var(--type-heading); font-size: calc(var(--logo-size) * .34); font-weight: 750; line-height: 1; letter-spacing: -.05em; }
+.company-logo--job { --logo-size: 76px; }
+.company-logo--profile { --logo-size: 112px; }
+.company-logo--editor { --logo-size: 128px; }
+.company-logo--tone-0 { --logo-background: #e8e4fa; --logo-ink: #6741b0; }
+.company-logo--tone-1 { --logo-background: #fff0d9; --logo-ink: #a35a0c; }
+.company-logo--tone-2 { --logo-background: #e0effa; --logo-ink: #1f66a2; }
+.company-logo--tone-3 { --logo-background: #fde4ea; --logo-ink: #b03a61; }
+.company-logo--tone-4 { --logo-background: #dcf2ed; --logo-ink: #127362; }
+.company-logo--tone-5 { --logo-background: #e8edff; --logo-ink: #3b52ab; }
+.company-logo--tone-6 { --logo-background: #fae6dc; --logo-ink: #a34d27; }
+.company-logo--tone-7 { --logo-background: #ebf1d8; --logo-ink: #57731d; }
+@media (max-width: 730px) {
+  .company-logo--job { --logo-size: 64px; }
+  .company-logo--profile { --logo-size: 88px; }
+}
