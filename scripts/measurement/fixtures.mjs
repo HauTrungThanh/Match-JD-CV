@@ -27,4 +27,3 @@ export function syntheticPdf(kind, targetBytes = 128 * 1024) {
   if (padding < 2) throw new Error('PDF target size too small')
   return Buffer.from(pdf + '%' + 'x'.repeat(padding - 2) + '\n' + finalTrailer)
 }
-
