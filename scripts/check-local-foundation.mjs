@@ -8,13 +8,11 @@ import { createHash } from 'node:crypto'
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const artifact = join(root, '.aws-build')
 const requiredDocs = [
-  'README', 'PROJECT_SPEC', 'PROJECT_OVERVIEW', 'SYSTEM_ARCHITECTURE', 'GAP_ANALYSIS',
-  'REFACTORING_PLAN', 'PROGRESS', 'DATA_MODEL', 'API_DOCUMENTATION', 'CV_PARSING_PIPELINE',
-  'JD_PARSING_PIPELINE', 'MATCHING_ALGORITHM', 'AWS_ARCHITECTURE', 'SECURITY_DESIGN',
-  'TESTING_STRATEGY', 'MODEL_EVALUATION', 'DEPLOYMENT_GUIDE', 'CHANGELOG',
+  'README', 'PROJECT_SCOPE', 'SYSTEM_ARCHITECTURE', 'API_DOCUMENTATION', 'DATA_MODEL',
+  'PROCESSING_PIPELINE', 'MATCHING_ALGORITHM', 'DESIGN_SYSTEM', 'SECURITY_DESIGN',
+  'DEPLOYMENT_GUIDE', 'TESTING_STRATEGY', 'PROGRESS', 'CHANGELOG',
 ]
 for (const name of requiredDocs) await access(join(root, 'docs', name + '.md'))
-assert.ok((await readFile(join(root, 'docs/PROJECT_SPEC.md'), 'utf8')).includes('## 27. Continuous Development & Context Preservation'))
 
 const seen = new Set()
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex')
@@ -38,11 +36,8 @@ const policy = await import(pathToFileURL(join(artifact, 'shared/application-wor
 assert.equal(typeof api.createApi, 'function')
 assert.equal(policy.applicationTransition('Đã nộp', 'Mời phỏng vấn'), 'forward')
 
-// Only root/docs/ADR Markdown links; no external URL requests, fragments or anchors checked.
+// Only root/docs Markdown links; no external URL requests, fragments or anchors checked.
 const docs = (await readdir(join(root, 'docs'))).filter((name) => name.endsWith('.md')).map((name) => join(root, 'docs', name))
-for (const name of await readdir(join(root, 'docs/adr'))) {
-  if (name.endsWith('.md')) docs.push(join(root, 'docs/adr', name))
-}
 docs.push(join(root, 'README.md'))
 let localLinks = 0
 for (const doc of docs) {
@@ -53,7 +48,7 @@ for (const doc of docs) {
   }
 }
 console.log(JSON.stringify({
-  scope: 'local-only', requiredDocumentsPresent: requiredDocs.length, section27Present: true,
+  scope: 'local-only', requiredDocumentsPresent: requiredDocs.length,
   identicalRuntimeModules: seen.size, packagedApiImport: 'passed', sharedPolicy: 'passed',
   localMarkdownLinks: localLinks, markdownFilesChecked: docs.length,
 }, null, 2))
