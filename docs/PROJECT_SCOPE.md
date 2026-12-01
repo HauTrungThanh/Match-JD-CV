@@ -1,24 +1,31 @@
-# Phạm vi dự án Match JD-CV
+# Phạm vi dự án
 
-## 1. Tính năng hiện có trong mã nguồn
+Repo: https://github.com/HauTrungThanh/Match-JD-CV. `main` là nhánh tích hợp; nhánh nhóm dùng tiền tố `feat/`. Mã chạy tự chứa trong repo và không phụ thuộc repo khác khi hoạt động. Một số commit ghi nhận nguồn nhập code để lịch sử thay đổi chính xác.
 
-- Frontend React 19, TypeScript, Vite và CSS; Backend Node.js 22 ESM.
-- Khách xem/tìm việc làm và thông tin công ty; ứng viên đăng ký/đăng nhập, quản lý hồ sơ nghề nghiệp, thư viện CV và ứng tuyển.
-- Xử lý CV định dạng PDF/DOCX, lưu phiên bản bất biến, trích xuất dữ liệu có bằng chứng/cảnh báo; JD nhập tay hoặc bản nháp cần HR xác nhận.
-- Phân quyền HR theo công ty: quản lý tin tuyển dụng, thành viên, tiêu chí đánh giá nội bộ (rubric), duyệt đơn và lịch sử trạng thái.
-- Thông báo trong ứng dụng và trao đổi theo đơn ứng tuyển; toàn bộ xác thực và phân quyền kiểm tra tại backend.
-- Lưu trữ SQLite/file cục bộ cho local và DynamoDB/S3 cho AWS; hai môi trường độc lập, không tự đồng bộ.
-- AWS Lambda Function URL phục vụ React/static/API cùng origin; `ReviewWorker` xử lý đơn PDF bất đồng bộ từ DynamoDB Streams, SQS nhận metadata lỗi của mapping.
-- Gợi ý việc làm opt-in dựa trên CV và JD công khai; chấm đối chiếu rubric nội bộ dành riêng cho HR (dựa trên quy tắc/từ khóa, không phải mô hình AI tự huấn luyện).
+## Hiện có
 
-## 2. Giới hạn hiện tại
+- React 19, TypeScript, Vite, CSS; Node.js 22 ESM.
+- Khách xem/tìm việc và công ty; ứng viên đăng nhập, quản lý hồ sơ/CV và nộp đơn.
+- CV PDF/DOCX có phiên bản; hồ sơ trích xuất có bằng chứng/cảnh báo; HR xác nhận JD draft trước khi đăng.
+- HR quản lý tin, thành viên công ty, đơn và lịch sử trạng thái.
+- Thông báo trong ứng dụng và hội thoại theo đơn; quyền được kiểm tra ở backend.
+- SQLite/private files chạy local; DynamoDB/S3 adapter cho AWS. Môi trường không tự đồng bộ.
+- AWS templates mô tả Lambda Function URL, DynamoDB, S3 và PDF review worker. Repo chưa được deploy AWS.
+- Rubric keyword/evidence phục vụ HR; gợi ý việc làm opt-in dựa trên CV/JD công khai. Chưa phải mô hình AI đã huấn luyện.
 
-- Thuật toán đối chiếu hiện dựa trên bộ từ khóa/rubric có bằng chứng văn bản; chưa triển khai OCR, embeddings, semantic search hay vector database.
-- Quy trình ATS gồm 4 trạng thái một chiều (không chuyển lùi); mở rộng thêm trạng thái mới cần thiết kế và kiểm thử riêng.
-- Tài khoản quản trị hệ thống (`administrator`) hiện phục vụ kiểm thử/vận hành cục bộ.
-- Đơn ứng tuyển dùng file DOCX đi theo luồng HR xem thủ công; worker bất đồng bộ trên AWS xử lý tự động đối với file PDF có lớp văn bản.
+## Giới hạn
 
-## 3. Quy tắc thay đổi & vận hành
+- Matching chưa có engine V2 nhiều thành phần, ranking hay report đã nghiệm thu.
+- ATS giữ bốn trạng thái hiện tại; rút đơn/bảy trạng thái cần thiết kế migration.
+- Chưa có OCR, embeddings/LLM, semantic search, vector DB hay enterprise ATS.
+- Local document worker và cloud PDF review worker có luồng riêng; không khẳng định cloud E2E nếu chưa kiểm thử.
 
-- Xem trạng thái hiện tại tại [PROGRESS.md](PROGRESS.md) và hướng dẫn kiểm thử tại [TESTING_STRATEGY.md](TESTING_STRATEGY.md).
-- Mọi thay đổi schema DynamoDB, thuật toán matching hoặc hạ tầng AWS đều phải chạy kiểm thử, lập dự toán chi phí và duyệt trước khi triển khai.
+## Phân công
+
+| Thành viên | Vai trò | Branch | Phạm vi |
+|---|---|---|---|
+| Hấu Trung Thành | Thiết kế giao diện | `feat/ui-design` | UI/UX, user journeys, design system, responsive/accessibility, kiểm tra giao diện. |
+| Cao Thái Khang | Quản lý dữ liệu | `feat/auth-profile-docs` | Data model, API và authorization dữ liệu, hồ sơ/CV/đơn, persistence và consistency. |
+| Đỗ Anh Kiệt | Kiến trúc hệ thống | `feat/worker-matching-comm` | System/AWS architecture, diagrams, IaC, CI, deploy, monitoring và rollback. |
+
+Mọi thay đổi schema, workflow hoặc cloud cần review tác động; cloud deploy cần kế hoạch quyền, chi phí và rollback. Chi tiết kiến trúc ở [SYSTEM_ARCHITECTURE](SYSTEM_ARCHITECTURE.md), trạng thái ở [PROGRESS](PROGRESS.md).

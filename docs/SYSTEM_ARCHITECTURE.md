@@ -10,9 +10,9 @@ Cập nhật 30/11/2026. D01–D04 đối chiếu bộ hình `fcj-internship-rep
 
 | Vai trò / nhánh dự kiến | Công việc chính | Đầu ra |
 |---|---|---|
-| Frontend / `frontend` | UI ứng viên/HR/operator, API client, static, responsive, accessibility, theme | Diff UI, contract màn hình/request, checklist demo, đầu vào D02 |
-| Backend / `backend` | API/auth/company scope, CV/JD/application, DynamoDB/S3 adapter, PDF review worker | API/data contracts, flow thành công/lỗi/retry, yêu cầu IAM, đầu vào D01–D04 |
-| Architecture / `architecture` | SAM/CloudFormation, IAM, CI/package, logs/alarms/cost, release/rollback | Chủ trì vẽ D01–D05, đối chiếu resource với code, tích hợp IaC, bàn giao vận hành |
+| Giao diện / `feat/ui-design` | Hấu Trung Thành: UI/UX, user journeys, design system, responsive/accessibility, frontend verification | UI diff, screen/request contract, demo checklist |
+| Dữ liệu / `feat/auth-profile-docs` | Cao Thái Khang: data model, API/data authorization, profile/CV/application persistence and consistency | Data/API contracts, success/error/retry flows, IAM needs |
+| Kiến trúc / `feat/worker-matching-comm` | Đỗ Anh Kiệt: application/AWS architecture, diagrams, SAM/CloudFormation, IAM, CI/package, monitoring, release/rollback | D01–D05 diagrams, IaC integration, deployment/operations handoff |
 
 Frontend/backend cùng thiết kế dịch vụ liên quan và review flow phần mình. Architecture chịu trách nhiệm bản vẽ cuối. Đánh giá đóng góp bằng nhiệm vụ và đầu ra nghiệm thu.
 
@@ -159,7 +159,7 @@ flowchart TD
   Z -->|Không| RB["Rollback theo kế hoạch đã duyệt"]
 ```
 
-Repo nguồn có main2390f68 và snapshot local đã dọn docs, gồm R56. Repo mới bắt đầu bằng init5c9c0b8, ba nhánh frontend/backend/architecture cùng tách từ init. Mỗi người nhập bộ source được giao, review và tự commit/push bằng tài khoản mình. D01–D04 mô tả AWS nguồn; repo mới chưa triển khai. Bản CI trong gói architecture đã đổi push trigger sang main/frontend/backend/architecture; CI kiểm tra/package, không deploy tự động.
+Repo nguồn có main2390f68 và snapshot local đã dọn docs, gồm R56. Repo mới có lịch sử Git riêng và hiện dùng `main` làm nhánh tích hợp. Các nhánh nhóm là `feat/ui-design`, `feat/auth-profile-docs` và `feat/worker-matching-comm`. Code được tự chứa trong repo; các commit nhập code giữ provenance. Repo mới chưa triển khai AWS. CI kiểm tra/package, không deploy tự động.
 
 ## 8. Quyết định và giới hạn
 
