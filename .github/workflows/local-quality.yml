@@ -2,7 +2,7 @@ name: Local quality checks
 
 on:
   push:
-    branches: ['main', 'frontend', 'backend', 'architecture']
+    branches: ['main', 'feat/**']
   pull_request:
 
 permissions:
