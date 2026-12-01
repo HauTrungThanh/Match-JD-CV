@@ -8,11 +8,16 @@
   },
   "scripts": {
     "dev": "npm run build && node --watch backend/index.mjs",
+    "demo": "npm run build && node backend/index.mjs --demo",
     "build": "tsc --noEmit && vite build frontend --base ./ --outDir ../dist --emptyOutDir && node scripts/compress-static.mjs",
     "preview": "node backend/index.mjs",
     "start": "node backend/index.mjs",
+    "worker:local": "node backend/processing/local-worker.mjs",
+    "package:aws": "node scripts/package-aws.mjs",
+    "test": "node --test backend/tests/*.test.mjs",
     "lint": "eslint backend shared scripts frontend/src eslint.config.mjs --max-warnings=0",
     "check:types": "tsc --noEmit",
+    "check": "npm run lint && npm run check:types && npm test && npm run build",
     "check:security": "node scripts/check-source-security.mjs"
   },
   "dependencies": {
