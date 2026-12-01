@@ -166,7 +166,9 @@ export async function bootstrapAdmin(store, { email, password, seedJobs = [], se
     const key = 'job:' + job.id
     const seedPublishedAt = toIsoDateTime(job.publishedAt) ?? new Date(publishedAt - index * 60_000).toISOString()
     if (await store.create(key, {
-      ...job, ownerId: account.id, criteriaLocked: false, criteriaVersion: 1, publishedAt: seedPublishedAt,
+      ...job, ownerId: account.id,
+      ...(job.company && !job.companyId ? { companyId: companyIdForName(job.company) } : {}),
+      criteriaLocked: false, criteriaVersion: 1, publishedAt: seedPublishedAt,
     }, { scope: 'jobs' })) return
 
     // These IDs come from the synthetic sample catalog. Backfill only absent/invalid dates,
@@ -324,8 +326,10 @@ async function ownedJob(store, id, owner) {
   const job = await store.get('job:' + id)
   if (!job) fail(404, 'Không tìm thấy tin tuyển dụng.')
   const companyName = job.company ?? starterJobs.find((sample) => sample.id === job.id)?.company
-  const company = companyName ? await store.get('company:' + companyIdForName(companyName)) : null
-  if (job.ownerId !== owner.id && !hasCompanyAccess(company, owner)) fail(404, 'Không tìm thấy tin tuyển dụng.')
+  const companyId = job.companyId ?? (companyName ? companyIdForName(companyName) : null)
+  const company = companyId ? await store.get('company:' + companyId) : null
+  // Tenant membership is the authority for current jobs. ownerId remains a legacy fallback only.
+  if (company ? !hasCompanyAccess(company, owner) : job.ownerId !== owner.id) fail(404, 'Không tìm thấy tin tuyển dụng.')
   return job
 }
 
@@ -391,7 +395,7 @@ async function createApplication(store, request, account, deferReview = false) {
   const fileKey = randomUUID() + '.' + sourceType
   const submittedAt = new Date().toISOString()
   const application = {
-    id, jobId, candidateId: account.id, candidateName: account.name,
+    id, jobId, ...(job.companyId ? { companyId: job.companyId } : {}), candidateId: account.id, candidateName: account.name,
     ...(pinned ? { schemaVersion: 2, cvId: pinned.cv.id, cvVersionId: pinned.version.id } : {}),
     fileName: upload.fileName, ...(sourceType === 'docx' ? { sourceType } : {}),
     fileKey, submittedAt, status: applicationStatuses[0],
@@ -708,11 +712,10 @@ export function createApi(store, { demoAccounts, sendPasswordReset, deferReview 
           if (path === '/api/admin/jobs' && method === 'GET') {
             const visibleJobs = []
             for (const job of newest(await store.list('jobs'), 'publishedAt')) {
-              if (job.ownerId === account.id) { visibleJobs.push(job); continue }
               const companyName = job.company ?? starterJobs.find((sample) => sample.id === job.id)?.company
-              if (!companyName) continue
-              const company = await store.get('company:' + companyIdForName(companyName))
-              if (hasCompanyAccess(company, account)) visibleJobs.push(job)
+              const companyId = job.companyId ?? (companyName ? companyIdForName(companyName) : null)
+              const company = companyId ? await store.get('company:' + companyId) : null
+              if (company ? hasCompanyAccess(company, account) : job.ownerId === account.id) visibleJobs.push(job)
             }
             return json(await Promise.all(visibleJobs.map(async (job) => privateJob(job, await hasLockedCriteria(store, job)))))
           }
@@ -720,9 +723,10 @@ export function createApi(store, { demoAccounts, sendPasswordReset, deferReview 
             const data = await jsonBody(request)
             if (data.confirmed !== true) fail(400, 'Xác nhận đã kiểm tra nội dung JD trước khi đăng.')
             if (data.jdDraftId || data.draftId) fail(400, 'Đăng bản nháp bằng thao tác xác nhận bản nháp.')
-            const job = { ...readJob(data, account), schemaVersion: 2, state: 'Published', jdVersion: 1,
+            const draftJob = readJob(data, account)
+            const company = draftJob.company ? await claimCompany(store, draftJob.company, account) : null
+            const job = { ...draftJob, ...(company ? { companyId: company.id } : {}), schemaVersion: 2, state: 'Published', jdVersion: 1,
               confirmedBy: account.id, confirmedAt: new Date().toISOString() }
-            if (job.company) await claimCompany(store, job.company, account)
             await store.create('job:' + job.id, job, { scope: 'jobs' })
             return json(privateJob(job), 201)
           }
