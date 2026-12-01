@@ -1,0 +1,16 @@
+.company-logo-dialog { width: min(560px, calc(100% - 28px)); max-height: calc(100dvh - 40px); padding: 28px; overflow-y: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); color: var(--ink); }
+.company-logo-dialog::backdrop { background: rgb(15 32 24 / .6); backdrop-filter: blur(4px); }
+.company-logo-dialog-heading { display: flex; align-items: start; gap: 16px; justify-content: space-between; margin-bottom: 24px; }
+.company-logo-dialog-heading h2 { font-family: var(--type-heading); font-size: 1.9rem; letter-spacing: -.035em; }
+.company-logo-dialog-heading p { margin-top: 8px; color: var(--quiet); line-height: 1.45; }
+.company-logo-dialog .form-field select { width: 100%; min-height: 46px; padding: 10px; border: 1px solid var(--field-edge); border-radius: 6px; background: var(--paper); color: var(--ink); font: inherit; }
+.company-logo-preview { display: grid; justify-items: center; gap: 14px; margin: 26px 0 20px; }
+.company-logo-preview p { color: var(--quiet); text-align: center; }
+.logo-upload-picker { position: relative; display: flex; justify-content: center; align-items: center; gap: 8px; min-height: 48px; padding: 10px 16px; border: 1px dashed var(--field-edge); border-radius: 6px; background: var(--surface); color: var(--accent); cursor: pointer; font-weight: 650; }
+.logo-upload-picker:focus-within { outline: 2px solid var(--focus); outline-offset: 3px; }
+.logo-upload-picker:has(input:disabled) { opacity: .6; cursor: wait; }
+.logo-file-help { margin-top: 12px; color: var(--quiet); font-size: .9375rem; line-height: 1.5; }
+.company-logo-dialog-actions { display: flex; justify-content: end; gap: 10px; margin-top: 24px; }
+.company-logo-dialog .form-error, .logo-save-success { margin-top: 16px; }
+.logo-save-success { padding: 12px; border: 1px solid var(--accent-edge); border-radius: 6px; background: var(--accent-surface); color: var(--accent); }
+@media (max-width: 460px) { .company-logo-dialog { padding: 22px 18px; } }

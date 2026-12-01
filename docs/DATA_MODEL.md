@@ -20,8 +20,8 @@ SQLite: `records(key PRIMARY KEY, scope, secondary, value JSON string, expires)`
 | `rate:<hash>` | limit/counter/expiry (AWS) | Throttle; local dùng bảng rate_limits |
 | `company:<hash normalized name>` | ownerId, memberIds/memberEmails, logo, profileVersion, industry/description/size/address/website | scope companies; company membership ở server; tên là định danh hiện tại, rename cần thiết kế migration |
 | `company-invite:<token hash>` | companyId, inviterId, email, expiresAt | TTL 7ngày, email phải khớp, nhận xong xóa |
-| `job:<id>` | ownerId, company, public fields, criteria, criteriaVersion/Locked, dates, state, lifecycleVersion, lifecycleChangedAt/By | scope jobs; legacy missing state=Published; Closed/Archived terminal; Expired derived |
-| `application:<hash(candidateId/jobId)>` | candidateId/jobId, fileKey/name, submittedAt, status, review, criteriaVersion; `statusHistoryVersion`, `statusHistory[]`, completeness/review flags | scope `job:<id>`; secondary `candidate:<id>`; unique candidate+job; status/history cùng một CAS write |
+| `job:<id>` | ownerId, company/companyId, public fields, criteria, criteriaVersion/Locked, dates, state, lifecycleVersion, lifecycleChangedAt/By | scope jobs; job mới/seed gắn companyId khi có công ty; legacy có thể suy từ tên công ty; quyền HR theo membership công ty hiện tại; legacy không có company record mới dùng ownerId |
+| `application:<hash(candidateId/jobId)>` | candidateId/jobId, companyId nếu job thuộc công ty, fileKey/name, submittedAt, status, review, criteriaVersion; `statusHistoryVersion`, `statusHistory[]`, completeness/review flags | scope `job:<id>`; secondary `candidate:<id>`; unique candidate+job; status/history cùng một CAS write |
 | `candidate-profile:<id>` | accountId, resume compatibility pointer, defaultCvId, schemaVersion2, cvCount, updatedAt, professionalProfile, professionalProfileRevision | scope candidate-profiles; owner ghi structured fields qua CAS; HR phụ trách đơn chỉ đọc projection nghề nghiệp allowlist theo quyết định kiến trúc hiện hành; resume/library/settings vẫn private |
 | `audit:<UTC time>:<uuid>` | actorId/Role, action, resourceType/Id, reason enum, at, expiresAt | scope audit-events; append-only API; TTL90 ngày + query filtering, không raw PII/source/notes |
 
@@ -48,7 +48,7 @@ erDiagram
   APPLICATION ||--|| PRIVATE_PDF : references
 ```
 
-Quan hệ là logical references, không có foreign keys DynamoDB; backend kiểm tra quyền và tồn tại. `company` hiện lưu tên trong job, không giả định có companyId chuẩn ở mọi job legacy.
+Quan hệ là logical references, không có foreign keys DynamoDB; backend kiểm tra quyền và tồn tại. Job mới lưu `companyId` từ định danh công ty đã chuẩn hóa; job legacy có thể chỉ lưu tên `company` và được đọc tương thích. `application.companyId` là snapshot tenant scope của job lúc nộp; quyền HR vẫn được kiểm tra theo membership hiện tại.
 
 ## CV versions và JD drafts
 

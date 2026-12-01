@@ -1,0 +1,373 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: JD Match CV serverless application
+
+Parameters:
+  EnableAsyncReview:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['false', 'true']
+  EnableMeasurement:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['false', 'true']
+  FunctionMemorySize:
+    Type: Number
+    Default: 512
+    AllowedValues: [512, 1024]
+  FunctionArchitecture:
+    Type: String
+    Default: x86_64
+    AllowedValues: [x86_64, arm64]
+  LogRetentionDays:
+    Type: Number
+    Default: 7
+    AllowedValues: [1, 3, 5, 7, 14, 30]
+  TableName:
+    Type: String
+    Default: jd-match
+  CvBucketName:
+    Type: String
+    Default: ''
+  AdminEmail:
+    Type: String
+    NoEcho: true
+  ResetEmailKey:
+    Type: String
+    NoEcho: true
+    Default: ''
+  ResetEmailFrom:
+    Type: String
+    Default: ''
+
+Conditions:
+  IsAsyncReview: !Equals [!Ref EnableAsyncReview, 'true']
+  HasBucketName: !Not [!Equals [!Ref CvBucketName, '']]
+  IsMeasurement: !Equals [!Ref EnableMeasurement, 'true']
+
+Resources:
+  JobTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Ref TableName
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: key
+          AttributeType: S
+        - AttributeName: scope
+          AttributeType: S
+        - AttributeName: secondary
+          AttributeType: S
+      KeySchema:
+        - AttributeName: key
+          KeyType: HASH
+      GlobalSecondaryIndexes:
+        - IndexName: scope
+          KeySchema:
+            - AttributeName: scope
+              KeyType: HASH
+          Projection:
+            ProjectionType: ALL
+        - IndexName: secondary
+          KeySchema:
+            - AttributeName: secondary
+              KeyType: HASH
+          Projection:
+            ProjectionType: ALL
+      TimeToLiveSpecification:
+        AttributeName: expires
+        Enabled: true
+      StreamSpecification: !If
+        - IsAsyncReview
+        - StreamViewType: KEYS_ONLY
+        - !Ref 'AWS::NoValue'
+
+  CvBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !If [HasBucketName, !Ref CvBucketName, !Ref 'AWS::NoValue']
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+
+  CvBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref CvBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: RequireTls
+            Effect: Deny
+            Principal: '*'
+            Action: 's3:*'
+            Resource:
+              - !GetAtt CvBucket.Arn
+              - !Sub '${CvBucket.Arn}/*'
+            Condition:
+              Bool:
+                aws:SecureTransport: 'false'
+
+  ApiExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: ApiDataAccess
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Sid: AccountAndApplicationRecords
+                Effect: Allow
+                Action:
+                  - dynamodb:GetItem
+                  - dynamodb:PutItem
+                  - dynamodb:UpdateItem
+                  - dynamodb:DeleteItem
+                  - dynamodb:ConditionCheckItem
+                Resource: !GetAtt JobTable.Arn
+              - Sid: QueryKnownIndexes
+                Effect: Allow
+                Action: dynamodb:Query
+                Resource:
+                  - !Sub '${JobTable.Arn}/index/scope'
+                  - !Sub '${JobTable.Arn}/index/secondary'
+              - Sid: PrivateCvAndLogoObjects
+                Effect: Allow
+                Action:
+                  - s3:GetObject
+                  - s3:PutObject
+                  - s3:DeleteObject
+                Resource:
+                  - !Sub '${CvBucket.Arn}/cv/*'
+                  - !Sub '${CvBucket.Arn}/logos/*'
+              - Sid: WriteOwnLogs
+                Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !GetAtt MeasurementLogGroup.Arn
+
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub '${AWS::StackName}-api'
+      CodeUri: ../.aws-build/
+      Handler: backend/lambda.handler
+      Runtime: nodejs22.x
+      MemorySize: !Ref FunctionMemorySize
+      Architectures: [!Ref FunctionArchitecture]
+      ReservedConcurrentExecutions: !If [IsMeasurement, 2, !Ref 'AWS::NoValue']
+      Timeout: 30
+      Role: !GetAtt ApiExecutionRole.Arn
+      Environment:
+        Variables:
+          JD_MEASURE_USAGE: !If [IsMeasurement, '1', '0']
+          JD_ASYNC_REVIEW: !If [IsAsyncReview, '1', '0']
+          JD_TABLE: !Ref JobTable
+          JD_CV_BUCKET: !Ref CvBucket
+          JD_ADMIN_EMAIL: !Ref AdminEmail
+          JD_RESET_EMAIL_KEY: !Ref ResetEmailKey
+          JD_RESET_EMAIL_FROM: !Ref ResetEmailFrom
+      FunctionUrlConfig:
+        AuthType: NONE
+
+  MeasurementLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${AWS::StackName}-api'
+      RetentionInDays: !Ref LogRetentionDays
+
+  ReviewFailureQueue:
+    Type: AWS::SQS::Queue
+    Condition: IsAsyncReview
+    Properties:
+      MessageRetentionPeriod: 1209600
+      SqsManagedSseEnabled: true
+
+  ReviewFailureQueuePolicy:
+    Type: AWS::SQS::QueuePolicy
+    Condition: IsAsyncReview
+    Properties:
+      Queues: [!Ref ReviewFailureQueue]
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Deny
+            Principal: '*'
+            Action: 'sqs:*'
+            Resource: !GetAtt ReviewFailureQueue.Arn
+            Condition:
+              Bool:
+                aws:SecureTransport: 'false'
+
+  ReviewWorkerLogGroup:
+    Type: AWS::Logs::LogGroup
+    Condition: IsAsyncReview
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${AWS::StackName}-review'
+      RetentionInDays: !Ref LogRetentionDays
+
+  ReviewWorkerRole:
+    Type: AWS::IAM::Role
+    Condition: IsAsyncReview
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: ReviewOnly
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - dynamodb:GetItem
+                  - dynamodb:UpdateItem
+                Resource: !GetAtt JobTable.Arn
+              - Effect: Allow
+                Action:
+                  - dynamodb:DescribeStream
+                  - dynamodb:GetRecords
+                  - dynamodb:GetShardIterator
+                Resource: !GetAtt JobTable.StreamArn
+              - Effect: Allow
+                Action: dynamodb:ListStreams
+                Resource: '*'
+                Condition:
+                  StringEquals:
+                    aws:RequestedRegion: !Ref 'AWS::Region'
+              - Effect: Allow
+                Action: s3:GetObject
+                Resource: !Sub '${CvBucket.Arn}/cv/*'
+              - Effect: Allow
+                Action: sqs:SendMessage
+                Resource: !GetAtt ReviewFailureQueue.Arn
+              - Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !GetAtt ReviewWorkerLogGroup.Arn
+
+  ReviewWorker:
+    Type: AWS::Serverless::Function
+    Condition: IsAsyncReview
+    Properties:
+      FunctionName: !Sub '${AWS::StackName}-review'
+      CodeUri: ../.aws-build/
+      Handler: backend/review-worker.handler
+      Runtime: nodejs22.x
+      MemorySize: 512
+      Timeout: 60
+      Architectures: [x86_64]
+      Role: !GetAtt ReviewWorkerRole.Arn
+      Environment:
+        Variables:
+          JD_TABLE: !Ref JobTable
+          JD_CV_BUCKET: !Ref CvBucket
+      Events:
+        ApplicationInserted:
+          Type: DynamoDB
+          Properties:
+            Stream: !GetAtt JobTable.StreamArn
+            StartingPosition: TRIM_HORIZON
+            BatchSize: 1
+            ParallelizationFactor: 1
+            MaximumRetryAttempts: 3
+            MaximumRecordAgeInSeconds: 3600
+            FunctionResponseTypes: [ReportBatchItemFailures]
+            DestinationConfig:
+              OnFailure:
+                Type: SQS
+                Destination: !GetAtt ReviewFailureQueue.Arn
+            FilterCriteria:
+              Filters:
+                - Pattern: '{"eventName":["INSERT"],"dynamodb":{"Keys":{"key":{"S":[{"prefix":"application:"}]}}}}'
+
+  ReviewErrorsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Condition: IsAsyncReview
+    Properties:
+      AlarmName: !Sub '${AWS::StackName}-review-errors'
+      AlarmDescription: Worker invocation errors; partial batch failures also require backlog and DLQ monitoring.
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref ReviewWorker
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 0
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+
+  ReviewBacklogAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Condition: IsAsyncReview
+    Properties:
+      AlarmName: !Sub '${AWS::StackName}-review-backlog'
+      AlarmDescription: Stream iterator age above 120 seconds for three periods.
+      Namespace: AWS/Lambda
+      MetricName: IteratorAge
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref ReviewWorker
+      Statistic: Maximum
+      Period: 60
+      EvaluationPeriods: 3
+      Threshold: 120000
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+
+  ReviewDeadLettersAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Condition: IsAsyncReview
+    Properties:
+      AlarmName: !Sub '${AWS::StackName}-review-dead-letters'
+      AlarmDescription: Review records exhausted retries; inspect pending applications and recover after fixing the cause.
+      Namespace: AWS/SQS
+      MetricName: ApproximateNumberOfMessagesVisible
+      Dimensions:
+        - Name: QueueName
+          Value: !GetAtt ReviewFailureQueue.QueueName
+      Statistic: Maximum
+      Period: 60
+      EvaluationPeriods: 1
+      Threshold: 0
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+
+Outputs:
+  FunctionUrl:
+    Description: Public Lambda function URL
+    Value: !GetAtt ApiFunctionUrl.FunctionUrl
+  TableName:
+    Value: !Ref JobTable
+  CvBucketName:
+    Value: !Ref CvBucket
+  ReviewWorkerName:
+    Condition: IsAsyncReview
+    Value: !Ref ReviewWorker
+  ReviewFailureQueueUrl:
+    Condition: IsAsyncReview
+    Value: !Ref ReviewFailureQueue
