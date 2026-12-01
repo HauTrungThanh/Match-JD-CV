@@ -8,7 +8,12 @@ import { openLocalStore } from '../storage/local-store.mjs'
 import { cvPdf } from './helpers/pdf.mjs'
 
 test('application and recommendation endpoints enforce the same Vietnam deadline policy', async (t) => {
-  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-11-29T16:59:59.999Z') })
+  const vietnamToday = new Date(Date.now() + 7 * 60 * 60 * 1000)
+  const deadlineStart = Date.UTC(vietnamToday.getUTCFullYear(), vietnamToday.getUTCMonth(), vietnamToday.getUTCDate() + 1)
+  const deadline = new Date(deadlineStart).toISOString().slice(0, 10)
+  const nextDeadline = new Date(deadlineStart + 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
+  const lastDeadlineMillisecond = deadlineStart + 24 * 60 * 60 * 1000 - 7 * 60 * 60 * 1000 - 1
+  t.mock.timers.enable({ apis: ['Date'], now: lastDeadlineMillisecond })
   const parent = await realpath(tmpdir())
   const directory = await mkdtemp(join(parent, 'jd-match-eligibility-'))
   const store = await openLocalStore(directory)
@@ -29,7 +34,7 @@ test('application and recommendation endpoints enforce the same Vietnam deadline
     const candidate = candidateResponse.headers.get('set-cookie').split(';')[0]
     const jobData = { title: 'Backend Python', department: 'Engineering', location: 'Hà Nội',
       summary: 'Built REST API services in Python and PostgreSQL.', responsibilities: ['Build REST API'],
-      criteria: [{ label: 'Python', weight: 100, required: true }], applicationDeadline: '2026-11-29', confirmed: true }
+      criteria: [{ label: 'Python', weight: 100, required: true }], applicationDeadline: deadline, confirmed: true }
     const publish = async () => {
       const response = await request('/api/admin/jobs', { data: jobData, session: hr })
       assert.equal(response.status, 201)
@@ -57,8 +62,8 @@ test('application and recommendation endpoints enforce the same Vietnam deadline
     assert.equal((await store.get('job:' + delayed.id)).criteriaLocked, false)
 
     const original = await store.get('job:' + delayed.id)
-    for (const [id, deadline] of [['still-open', '2026-12-01'], ['no-deadline', undefined], ['invalid-deadline', 'bad']]) {
-      await store.create('job:' + id, { ...original, id, applicationDeadline: deadline }, { scope: 'jobs' })
+    for (const [id, jobDeadline] of [['still-open', nextDeadline], ['no-deadline', undefined], ['invalid-deadline', 'bad']]) {
+      await store.create('job:' + id, { ...original, id, applicationDeadline: jobDeadline }, { scope: 'jobs' })
     }
     const invalid = await request('/api/applications', { form: payload('invalid-deadline'), session: candidate })
     assert.equal(invalid.status, 409)
